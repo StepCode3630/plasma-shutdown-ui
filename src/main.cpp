@@ -14,31 +14,17 @@ constexpr auto serviceName = "io.github.plasmashutdownui.Dialog";
 void connectSession(PowerDialog &dialog, SessionManagement &session)
 {
     const auto refresh = [&] {
-        if (session.state() != SessionManagement::State::Ready) {
-            dialog.setActions({}, session.state() == SessionManagement::State::Loading);
-            return;
-        }
-
+        const auto state = session.state();
+        const auto list = power_actions({
+            state == SessionManagement::State::Ready, state == SessionManagement::State::Loading,
+            session.canShutdown(), session.canReboot(), session.canSuspend(),
+            session.canHibernate(), session.canLock(), session.canLogout()
+        });
         QList<PowerAction> actions;
-        if (session.canShutdown()) {
-            actions << PowerAction::Shutdown;
+        for (int i = 0; i < list.count; ++i) {
+            actions.append(static_cast<PowerAction>(list.ids[i]));
         }
-        if (session.canReboot()) {
-            actions << PowerAction::Restart;
-        }
-        if (session.canSuspend()) {
-            actions << PowerAction::Suspend;
-        }
-        if (session.canHibernate()) {
-            actions << PowerAction::Hibernate;
-        }
-        if (session.canLock()) {
-            actions << PowerAction::Lock;
-        }
-        if (session.canLogout()) {
-            actions << PowerAction::Logout;
-        }
-        dialog.setActions(actions);
+        dialog.setActions(actions, list.loading);
     };
 
     QObject::connect(&session, &SessionManagement::stateChanged, &dialog, refresh);

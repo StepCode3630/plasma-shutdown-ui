@@ -1,13 +1,13 @@
 #pragma once
 
+#include "powercore.h"
+
 #include <QDialog>
 #include <QList>
 
 class QLabel;
 class QListWidget;
 class QPushButton;
-
-enum class PowerAction { Shutdown, Restart, Suspend, Hibernate, Lock, Logout };
 
 class PowerDialog : public QDialog
 {

@@ -6,7 +6,7 @@ La fenêtre propose l’arrêt, le redémarrage, la veille, la veille prolongée
 
 ## Compiler et essayer
 
-Il faut un compilateur C++17, CMake, les fichiers de développement de Qt 6 (Base et Declarative), KDE Frameworks 6 (KConfig et KCoreAddons) et Plasma Workspace. Sur Fedora, les paquets correspondants sont `gcc-c++`, `cmake`, `qt6-qtbase-devel`, `qt6-qtdeclarative-devel`, `kf6-kconfig-devel`, `kf6-kcoreaddons-devel` et `plasma-workspace-devel`. Node.js permet d’exécuter les tests du script KWin.
+Le cœur Rust se compile avec Cargo (vérifié avec Rust/Cargo 1.99.1). CMake le lie statiquement et utilise le fichier de verrouillage en mode hors ligne. Il faut aussi un compilateur C++17, CMake, les fichiers de développement de Qt 6 (Base et Declarative), KDE Frameworks 6 (KConfig et KCoreAddons) et Plasma Workspace. Sur Fedora, les paquets correspondants sont `gcc-c++`, `cmake`, `qt6-qtbase-devel`, `qt6-qtdeclarative-devel`, `kf6-kconfig-devel`, `kf6-kcoreaddons-devel` et `plasma-workspace-devel`. Node.js permet d’exécuter les tests du script KWin.
 
 ```sh
 cmake -S . -B build

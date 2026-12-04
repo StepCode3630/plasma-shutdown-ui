@@ -10,15 +10,29 @@ find_package(KF6Config REQUIRED)
 find_package(KF6CoreAddons REQUIRED)
 find_package(LibKWorkspace REQUIRED)
 
+find_program(CARGO cargo REQUIRED)
+set(CARGO_ARGS --manifest-path "${CMAKE_CURRENT_SOURCE_DIR}/rust/Cargo.toml"
+    --target-dir "${CMAKE_CURRENT_BINARY_DIR}/cargo" --locked --offline)
+set(POWER_CORE "${CMAKE_CURRENT_BINARY_DIR}/cargo/release/libplasma_power_core.a")
+add_custom_command(OUTPUT "${POWER_CORE}"
+    COMMAND "${CARGO}" build ${CARGO_ARGS} --release
+    DEPENDS rust/Cargo.toml rust/Cargo.lock rust/src/lib.rs
+    VERBATIM)
+add_custom_target(build-power-core DEPENDS "${POWER_CORE}")
+add_library(power-core STATIC IMPORTED)
+set_target_properties(power-core PROPERTIES IMPORTED_LOCATION "${POWER_CORE}")
+add_dependencies(power-core build-power-core)
+
 add_executable(plasma-shutdown-ui
     src/main.cpp
     src/powerdialog.cpp
     src/powerdialog.h
 )
-target_link_libraries(plasma-shutdown-ui PRIVATE Qt6::Widgets Qt6::DBus PW::KWorkspace)
+target_link_libraries(plasma-shutdown-ui PRIVATE power-core Qt6::Widgets Qt6::DBus PW::KWorkspace)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_test(NAME rust-core COMMAND "${CARGO}" test ${CARGO_ARGS})
     find_package(Qt6 REQUIRED COMPONENTS Test)
     add_executable(powerdialog-test tests/powerdialog-test.cpp src/powerdialog.cpp src/powerdialog.h)
     target_include_directories(powerdialog-test PRIVATE src)
