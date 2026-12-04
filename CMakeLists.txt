@@ -24,6 +24,7 @@ set_target_properties(power-core PROPERTIES IMPORTED_LOCATION "${POWER_CORE}")
 add_dependencies(power-core build-power-core)
 
 add_executable(plasma-shutdown-ui
+    src/sessionadapter.cpp
     src/main.cpp
     src/powerdialog.cpp
     src/powerdialog.h
@@ -36,7 +37,7 @@ if(BUILD_TESTING)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     add_executable(powerdialog-test tests/powerdialog-test.cpp src/powerdialog.cpp src/powerdialog.h)
     target_include_directories(powerdialog-test PRIVATE src)
-    target_link_libraries(powerdialog-test PRIVATE Qt6::Widgets Qt6::Test)
+    target_link_libraries(powerdialog-test PRIVATE power-core Qt6::Widgets Qt6::Test)
     add_test(NAME powerdialog COMMAND powerdialog-test -platform offscreen)
 
     find_program(NODE_EXECUTABLE node)

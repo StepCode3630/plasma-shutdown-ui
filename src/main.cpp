@@ -1,64 +1,13 @@
 #include "powerdialog.h"
+#include "sessionadapter.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QDBusConnection>
 #include <QDBusError>
-#include <memory>
-
-#include <sessionmanagement.h>
 
 namespace {
 constexpr auto serviceName = "io.github.plasmashutdownui.Dialog";
-
-void connectSession(PowerDialog &dialog, SessionManagement &session)
-{
-    const auto refresh = [&] {
-        const auto state = session.state();
-        const auto list = power_actions({
-            state == SessionManagement::State::Ready, state == SessionManagement::State::Loading,
-            session.canShutdown(), session.canReboot(), session.canSuspend(),
-            session.canHibernate(), session.canLock(), session.canLogout()
-        });
-        QList<PowerAction> actions;
-        for (int i = 0; i < list.count; ++i) {
-            actions.append(static_cast<PowerAction>(list.ids[i]));
-        }
-        dialog.setActions(actions, list.loading);
-    };
-
-    QObject::connect(&session, &SessionManagement::stateChanged, &dialog, refresh);
-    QObject::connect(&session, &SessionManagement::canShutdownChanged, &dialog, refresh);
-    QObject::connect(&session, &SessionManagement::canRebootChanged, &dialog, refresh);
-    QObject::connect(&session, &SessionManagement::canSuspendChanged, &dialog, refresh);
-    QObject::connect(&session, &SessionManagement::canHibernateChanged, &dialog, refresh);
-    QObject::connect(&session, &SessionManagement::canLockChanged, &dialog, refresh);
-    QObject::connect(&session, &SessionManagement::canLogoutChanged, &dialog, refresh);
-    refresh();
-
-    QObject::connect(&dialog, &PowerDialog::actionConfirmed, &session, [&](PowerAction action) {
-        switch (action) {
-        case PowerAction::Shutdown:
-            session.requestShutdown();
-            break;
-        case PowerAction::Restart:
-            session.requestReboot();
-            break;
-        case PowerAction::Suspend:
-            session.suspend();
-            break;
-        case PowerAction::Hibernate:
-            session.hibernate();
-            break;
-        case PowerAction::Lock:
-            session.lock();
-            break;
-        case PowerAction::Logout:
-            session.requestLogout();
-            break;
-        }
-    });
-}
 
 class DialogService : public QObject
 {
@@ -99,14 +48,7 @@ int main(int argc, char **argv)
 
     const bool previewMode = parser.isSet(preview);
     PowerDialog dialog(previewMode);
-    std::unique_ptr<SessionManagement> session;
-    if (previewMode) {
-        dialog.setActions({PowerAction::Shutdown, PowerAction::Restart, PowerAction::Suspend,
-                           PowerAction::Hibernate, PowerAction::Lock, PowerAction::Logout});
-    } else {
-        session = std::make_unique<SessionManagement>();
-        connectSession(dialog, *session);
-    }
+    bindPowerSession(dialog, previewMode);
 
     DialogService service(dialog);
     if (parser.isSet(dbus)) {

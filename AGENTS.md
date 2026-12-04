@@ -4,9 +4,9 @@
 
 Ce projet ajoute une boîte de dialogue d’alimentation à KDE Plasma 6 sous Wayland. **Alt+F4** l’ouvre après **Meta+D** ou sur un bureau vide. Quand une application a le focus, le raccourci demande sa fermeture normale. La fenêtre suit le thème de Plasma, affiche les actions disponibles pour la session et respecte les réglages de confirmation du système.
 
-- `src/main.cpp` relie D-Bus et le gestionnaire de session Plasma. `src/powerdialog.cpp` et `src/powerdialog.h` gèrent l’interface Qt.
+- `src/main.cpp` expose la fenêtre sur D-Bus. `rust/src/lib.rs` décide des actions affichées et autorisées. `src/sessionadapter.cpp` relie ce cœur Rust à LibKWorkspace. `src/powerdialog.cpp` et `src/powerdialog.h` gèrent l’interface Qt.
 - `kwin/contents/code/main.js` gère le raccourci. `kwin/metadata.json` déclare le script KWin.
-- `tests/` contient les tests Qt et Node.js. Le `README.md` décrit les dépendances et l’installation.
+- `tests/` contient les tests Qt et Node.js. Les tests unitaires Rust accompagnent le modèle. Le `README.md` décrit les dépendances et l’installation.
 
 ## Clarifier avant de décider
 

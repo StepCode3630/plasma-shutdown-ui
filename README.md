@@ -33,4 +33,4 @@ Cette commande installe le binaire, le service D-Bus qui le lance à la demande 
 
 Pour revenir au comportement de Plasma, retirez le raccourci de **Close Window or Show Power Dialog**, réattribuez **Alt+F4** à **Fermer la fenêtre**, puis désactivez le script KWin.
 
-Le point d’entrée est `src/main.cpp`, la fenêtre est dans `src/powerdialog.cpp` et la logique de raccourci se trouve dans `kwin/contents/code/main.js`.
+Le modèle de session, le filtrage, l’aperçu et la validation des commandes se trouvent dans `rust/src/lib.rs`. L’adaptateur `src/sessionadapter.cpp` traduit les signaux de LibKWorkspace et exécute la commande validée avec les confirmations de Plasma. Le point d’entrée est `src/main.cpp`, la fenêtre est dans `src/powerdialog.cpp` et la logique de raccourci se trouve dans `kwin/contents/code/main.js`.

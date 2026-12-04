@@ -19,8 +19,8 @@ private Q_SLOTS:
 
 void PowerDialogTest::cancelAfterSelecting()
 {
-    PowerDialog dialog(true);
-    dialog.setActions({PowerAction::Shutdown});
+    PowerDialog dialog(false);
+    dialog.setSession({true, false, true});
     QSignalSpy confirmed(&dialog, &PowerDialog::actionConfirmed);
     QSignalSpy rejected(&dialog, &QDialog::rejected);
     dialog.show();
@@ -34,8 +34,8 @@ void PowerDialogTest::cancelAfterSelecting()
 
 void PowerDialogTest::confirmSelectedAction()
 {
-    PowerDialog dialog(true);
-    dialog.setActions({PowerAction::Shutdown, PowerAction::Suspend});
+    PowerDialog dialog(false);
+    dialog.setSession({true, false, true, false, true});
     QSignalSpy confirmed(&dialog, &PowerDialog::actionConfirmed);
     dialog.show();
     QVERIFY(QTest::qWaitForWindowActive(&dialog));
@@ -62,8 +62,8 @@ void PowerDialogTest::confirmSelectedAction()
 
 void PowerDialogTest::returnOnCancelRejects()
 {
-    PowerDialog dialog(true);
-    dialog.setActions({PowerAction::Shutdown});
+    PowerDialog dialog(false);
+    dialog.setSession({true, false, true});
     QSignalSpy confirmed(&dialog, &PowerDialog::actionConfirmed);
     QSignalSpy rejected(&dialog, &QDialog::rejected);
     dialog.show();
@@ -83,12 +83,12 @@ void PowerDialogTest::returnOnCancelRejects()
 
 void PowerDialogTest::unavailableActionIsRemoved()
 {
-    PowerDialog dialog(true);
-    dialog.setActions({PowerAction::Suspend, PowerAction::Hibernate});
+    PowerDialog dialog(false);
+    dialog.setSession({true, false, false, false, true, true});
     auto *choices = dialog.findChild<QListWidget *>();
     choices->setCurrentRow(1);
 
-    dialog.setActions({PowerAction::Suspend});
+    dialog.setSession({true, false, false, false, true});
 
     QCOMPARE(choices->count(), 1);
     QVERIFY(choices->selectedItems().isEmpty());

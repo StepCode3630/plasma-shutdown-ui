@@ -3,7 +3,6 @@
 #include "powercore.h"
 
 #include <QDialog>
-#include <QList>
 
 class QLabel;
 class QListWidget;
@@ -15,12 +14,13 @@ class PowerDialog : public QDialog
 
 public:
     explicit PowerDialog(bool preview);
-    void setActions(const QList<PowerAction> &actions, bool loading = false);
+    void setSession(SessionCapabilities session);
 
 Q_SIGNALS:
     void actionConfirmed(PowerAction action);
 
 private:
+    bool preview;
     QLabel *status;
     QListWidget *choices;
     QPushButton *confirm;

@@ -36,7 +36,8 @@ ActionPresentation presentation(PowerAction action)
 }
 
 PowerDialog::PowerDialog(bool preview)
-    : status(new QLabel(this))
+    : preview(preview)
+    , status(new QLabel(this))
     , choices(new QListWidget(this))
 {
     setWindowTitle(tr("Options d’alimentation"));
@@ -87,26 +88,28 @@ PowerDialog::PowerDialog(bool preview)
     cancel->setFocus();
 }
 
-void PowerDialog::setActions(const QList<PowerAction> &actions, bool loading)
+void PowerDialog::setSession(SessionCapabilities session)
 {
     const auto selected = choices->selectedItems();
-    const QVariant previous = selected.isEmpty() ? QVariant() : selected.first()->data(Qt::UserRole);
+    const auto previous = selected.isEmpty() ? noAction : selected.first()->data(Qt::UserRole).value<std::uint8_t>();
+    const auto actions = power_actions(session, preview, previous);
     choices->clear();
 
     const int rowHeight = qMax(fontMetrics().height() + 12, 30);
-    for (const auto action : actions) {
+    for (int i = 0; i < actions.count; ++i) {
+        const auto action = static_cast<PowerAction>(actions.ids[i]);
         const auto entry = presentation(action);
         auto *item = new QListWidgetItem(QIcon::fromTheme(entry.icon), entry.label, choices);
         item->setData(Qt::UserRole, static_cast<int>(action));
         item->setSizeHint(QSize(fontMetrics().horizontalAdvance(entry.label) + 48, rowHeight));
-        if (item->data(Qt::UserRole) == previous) {
+        if (actions.ids[i] == actions.selected) {
             choices->setCurrentItem(item);
         }
     }
 
-    choices->setMinimumHeight(rowHeight * actions.size() + 2 * choices->frameWidth());
-    choices->setVisible(!actions.isEmpty());
-    status->setVisible(actions.isEmpty());
-    status->setText(loading ? tr("Vérification des actions disponibles…") : tr("Aucune action disponible pour cette session."));
+    choices->setMinimumHeight(rowHeight * actions.count + 2 * choices->frameWidth());
+    choices->setVisible(actions.count > 0);
+    status->setVisible(actions.count == 0);
+    status->setText(actions.loading ? tr("Vérification des actions disponibles…") : tr("Aucune action disponible pour cette session."));
     adjustSize();
 }

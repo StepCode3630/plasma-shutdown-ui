@@ -13,7 +13,10 @@ struct SessionCapabilities {
 struct ActionList {
     std::uint8_t ids[6];
     std::uint8_t count;
+    std::uint8_t selected;
     bool loading;
 };
 
-extern "C" ActionList power_actions(SessionCapabilities session);
+constexpr std::uint8_t noAction = UINT8_MAX;
+extern "C" ActionList power_actions(SessionCapabilities session, bool preview, std::uint8_t previous);
+extern "C" std::uint8_t power_confirm(SessionCapabilities session, bool preview, std::uint8_t requested);
