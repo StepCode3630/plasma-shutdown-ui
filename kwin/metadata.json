@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Id": "plasma-shutdown-ui",
+        "Name": "Power Dialog on Desktop",
+        "Name[fr]": "Options d’alimentation sur le bureau",
+        "Description": "Open the Plasma power dialog with Alt+F4 on the desktop",
+        "Description[fr]": "Ouvre les options d’alimentation avec Alt+F4 sur le bureau",
+        "Version": "0.1.0",
+        "EnabledByDefault": false
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js",
+    "KPackageStructure": "KWin/Script"
+}
