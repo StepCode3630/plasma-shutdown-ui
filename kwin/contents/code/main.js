@@ -17,21 +17,20 @@ function isVisibleAppWindow(window) {
 
 function closeWindowOrShowPowerDialog() {
     const active = workspace.activeWindow;
-    if (active && !active.desktopWindow) {
-        workspace.slotWindowClose();
-        return;
-    }
-    if (!workspace.windowList().some(isVisibleAppWindow)) {
-        showPowerDialog();
-        return;
-    }
-
-    // Even with applications open, Show Desktop directs focus to the wallpaper.
-    // Check KWin's mode before treating a click on the wallpaper as a shortcut.
+    // During Show Desktop, KWin can still report the hidden application as active.
     callDBus("org.kde.KWin", "/KWin", "org.freedesktop.DBus.Properties", "Get",
         "org.kde.KWin", "showingDesktop", (showingDesktop) => {
             const current = workspace.activeWindow;
-            if (showingDesktop === true && (!current || current.desktopWindow)) {
+            if (current !== active && current && !current.desktopWindow) {
+                return;
+            }
+            if (showingDesktop === true) {
+                showPowerDialog();
+            } else if (current !== active) {
+                return;
+            } else if (current && !current.desktopWindow) {
+                workspace.slotWindowClose();
+            } else if (!workspace.windowList().some(isVisibleAppWindow)) {
                 showPowerDialog();
             }
         });

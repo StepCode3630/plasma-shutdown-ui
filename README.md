@@ -19,7 +19,7 @@ CTest exécute les tests Rust, Qt, D-Bus et, avec Node.js installé, KWin. Le te
 
 L’aperçu affiche les six options et simule leur validation. Les tests de la fenêtre se trouvent dans `tests/powerdialog-test.cpp`, et les cas du raccourci sont dans `tests/shortcut.test.cjs`.
 
-L’ouverture sur un bureau vide et la fermeture de la fenêtre simulée ont été vérifiées dans KWin 6.8.3 sous Wayland.
+Dans KWin 6.8.4 sous Wayland virtuel, le test de migration a vérifié l’attribution exclusive d’Alt+F4 au script, l’ouverture sur bureau vide, l’ouverture après Meta+D avec une application masquée et la fermeture d’une application active. Le test a invoqué les raccourcis enregistrés via KGlobalAccel.
 
 ## Installer pour la session Plasma
 
