@@ -15,6 +15,8 @@ ctest --test-dir build --output-on-failure
 ./build/plasma-shutdown-ui --preview
 ```
 
+CTest exécute les tests Rust, Qt, D-Bus et, avec Node.js installé, KWin. Le test D-Bus utilise Bash, `dbus-run-session` et `busctl` pour activer une installation temporaire sur un bus privé.
+
 L’aperçu affiche les six options et simule leur validation. Les tests de la fenêtre se trouvent dans `tests/powerdialog-test.cpp`, et les cas du raccourci sont dans `tests/shortcut.test.cjs`.
 
 L’ouverture sur un bureau vide et la fermeture de la fenêtre simulée ont été vérifiées dans KWin 6.8.3 sous Wayland.

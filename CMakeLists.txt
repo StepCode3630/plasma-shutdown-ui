@@ -39,6 +39,8 @@ if(BUILD_TESTING)
     target_include_directories(powerdialog-test PRIVATE src)
     target_link_libraries(powerdialog-test PRIVATE power-core Qt6::Widgets Qt6::Test)
     add_test(NAME powerdialog COMMAND powerdialog-test -platform offscreen)
+    add_test(NAME dbus-activation COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/dbus-activation.sh" "${CMAKE_BINARY_DIR}")
+    set_tests_properties(dbus-activation PROPERTIES TIMEOUT 30)
 
     find_program(NODE_EXECUTABLE node)
     if(NODE_EXECUTABLE)
