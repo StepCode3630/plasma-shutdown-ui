@@ -19,7 +19,13 @@ CTest exécute les tests Rust, Qt, D-Bus et, avec Node.js installé, KWin. Le te
 
 L’aperçu affiche les six options et simule leur validation. Les tests de la fenêtre se trouvent dans `tests/powerdialog-test.cpp`, et les cas du raccourci sont dans `tests/shortcut.test.cjs`.
 
-Dans KWin 6.8.4 sous Wayland virtuel, le test de migration a vérifié l’attribution exclusive d’Alt+F4 au script, l’ouverture sur bureau vide, l’ouverture après Meta+D avec une application masquée et la fermeture d’une application active. Le test a invoqué les raccourcis enregistrés via KGlobalAccel.
+Le test d’intégration facultatif lance KWin Wayland avec un écran virtuel, un bus privé et une configuration temporaire. Il vérifie l’attribution exclusive d’Alt+F4 au script, l’ouverture sur bureau vide, l’ouverture après Meta+D avec une application masquée et la fermeture d’une application active. Il invoque les raccourcis enregistrés via KGlobalAccel. Pour le reproduire, il faut `kwin_wayland`, `dbus-run-session` et Python 3 avec les modules `dbus` et `gi` (GLib).
+
+```sh
+cmake -S . -B build -DTEST_KWIN_WAYLAND=ON
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
 
 ## Installer pour la session Plasma
 

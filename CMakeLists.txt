@@ -46,6 +46,16 @@ if(BUILD_TESTING)
     if(NODE_EXECUTABLE)
         add_test(NAME kwin-shortcut COMMAND "${NODE_EXECUTABLE}" --test "${CMAKE_CURRENT_SOURCE_DIR}/tests/shortcut.test.cjs")
     endif()
+
+    option(TEST_KWIN_WAYLAND "Run the integration test with a private virtual KWin" OFF)
+    if(TEST_KWIN_WAYLAND)
+        find_program(KWIN_TEST_PYTHON python3 REQUIRED)
+        execute_process(COMMAND "${KWIN_TEST_PYTHON}" -c "import dbus; from gi.repository import GLib"
+            COMMAND_ERROR_IS_FATAL ANY)
+        add_test(NAME kwin-wayland COMMAND "${KWIN_TEST_PYTHON}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/kwin-wayland.py" "${CMAKE_BINARY_DIR}")
+        set_tests_properties(kwin-wayland PROPERTIES TIMEOUT 120)
+    endif()
 endif()
 
 install(TARGETS plasma-shutdown-ui DESTINATION bin)
