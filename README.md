@@ -4,6 +4,8 @@ Sous Plasma 6 sur Wayland, **Meta+D**, puis **Alt+F4**, ouvre une boîte de dial
 
 La fenêtre propose l’arrêt, le redémarrage, la veille, la veille prolongée, le verrouillage et la fermeture de session selon les capacités de la session. Elle utilise le thème Qt de Plasma et respecte le réglage KDE de confirmation pour l’arrêt, le redémarrage et la fermeture de session.
 
+Quand **Éteindre** est disponible, la fenêtre le présélectionne. Après **Alt+F4** sur le bureau, appuyez sur **Entrée** pour demander l’arrêt. Les flèches permettent de choisir une autre action et **Échap** ferme la fenêtre.
+
 ## Compiler et essayer
 
 Le cœur Rust se compile avec Cargo (vérifié avec Rust/Cargo 1.99.1). CMake le lie statiquement et utilise le fichier de verrouillage en mode hors ligne. Il faut aussi un compilateur C++17, CMake, les fichiers de développement de Qt 6 (Base et Declarative), KDE Frameworks 6 (KConfig et KCoreAddons) et Plasma Workspace. Sur Fedora, les paquets correspondants sont `gcc-c++`, `cmake`, `qt6-qtbase-devel`, `qt6-qtdeclarative-devel`, `kf6-kconfig-devel`, `kf6-kcoreaddons-devel` et `plasma-workspace-devel`. Node.js permet d’exécuter les tests du script KWin.

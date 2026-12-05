@@ -92,7 +92,7 @@ void PowerDialog::setSession(SessionCapabilities session)
 {
     const auto selected = choices->selectedItems();
     const auto previous = selected.isEmpty() ? noAction : selected.first()->data(Qt::UserRole).value<std::uint8_t>();
-    const auto actions = power_actions(session, preview, previous);
+    const auto actions = power_actions(session, preview, previous, initialSelection);
     choices->clear();
 
     const int rowHeight = qMax(fontMetrics().height() + 12, 30);
@@ -109,6 +109,12 @@ void PowerDialog::setSession(SessionCapabilities session)
 
     choices->setMinimumHeight(rowHeight * actions.count + 2 * choices->frameWidth());
     choices->setVisible(actions.count > 0);
+    if (initialSelection && actions.count > 0) {
+        initialSelection = false;
+        if (actions.selected != noAction) {
+            choices->setFocus();
+        }
+    }
     status->setVisible(actions.count == 0);
     status->setText(actions.loading ? tr("Vérification des actions disponibles…") : tr("Aucune action disponible pour cette session."));
     adjustSize();

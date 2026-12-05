@@ -21,6 +21,7 @@ Q_SIGNALS:
 
 private:
     bool preview;
+    bool initialSelection = true;
     QLabel *status;
     QListWidget *choices;
     QPushButton *confirm;

@@ -18,5 +18,5 @@ struct ActionList {
 };
 
 constexpr std::uint8_t noAction = UINT8_MAX;
-extern "C" ActionList power_actions(SessionCapabilities session, bool preview, std::uint8_t previous);
+extern "C" ActionList power_actions(SessionCapabilities session, bool preview, std::uint8_t previous, bool selectDefault);
 extern "C" std::uint8_t power_confirm(SessionCapabilities session, bool preview, std::uint8_t requested);

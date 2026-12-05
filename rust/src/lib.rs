@@ -64,8 +64,18 @@ impl Session {
 }
 
 #[no_mangle]
-pub extern "C" fn power_actions(session: Session, preview: bool, previous: u8) -> ActionList {
-    session.actions(preview, previous)
+pub extern "C" fn power_actions(
+    session: Session,
+    preview: bool,
+    previous: u8,
+    select_default: bool,
+) -> ActionList {
+    let preferred = if select_default {
+        Action::Shutdown as u8
+    } else {
+        previous
+    };
+    session.actions(preview, preferred)
 }
 
 /// Returns NONE for preview, a stale selection or an unavailable session.
@@ -95,9 +105,10 @@ mod tests {
                 lock: enabled(4),
                 logout: enabled(5),
             };
-            let list = power_actions(session, false, NONE);
+            let list = power_actions(session, false, NONE, true);
             let expected: Vec<u8> = (0..6).filter(|&id| enabled(id)).collect();
             assert_eq!(&list.ids[..usize::from(list.count)], expected);
+            assert_eq!(list.selected, if enabled(0) { 0 } else { NONE });
         }
     }
 
@@ -105,11 +116,12 @@ mod tests {
     fn preview_shows_every_choice_and_never_dispatches() {
         let session = Session::default();
         for id in 0..6 {
-            let list = power_actions(session, true, id);
+            let list = power_actions(session, true, id, false);
             assert_eq!(list.count, 6);
             assert_eq!(list.selected, id);
             assert_eq!(power_confirm(session, true, id), NONE);
         }
+        assert_eq!(power_actions(session, true, NONE, true).selected, 0);
     }
 
     #[test]
@@ -121,13 +133,14 @@ mod tests {
         };
         let id = Action::Hibernate as u8;
         assert_eq!(power_confirm(session, false, id), id);
-        assert_eq!(power_actions(session, false, id).selected, id);
+        assert_eq!(power_actions(session, false, id, false).selected, id);
         let changed = Session {
             hibernate: false,
             ..session
         };
-        assert_eq!(power_actions(changed, false, id).selected, NONE);
+        assert_eq!(power_actions(changed, false, id, false).selected, NONE);
         assert_eq!(power_confirm(changed, false, id), NONE);
+        assert_eq!(power_confirm(session, false, NONE), NONE);
         assert_eq!(power_confirm(session, false, 99), NONE);
         assert_eq!(power_confirm(session, true, id), NONE);
     }
@@ -143,8 +156,10 @@ mod tests {
                 },
                 false,
                 NONE,
+                true,
             );
             assert_eq!(list.count, 0);
+            assert_eq!(list.selected, NONE);
             assert_eq!(list.loading, loading);
         }
     }
